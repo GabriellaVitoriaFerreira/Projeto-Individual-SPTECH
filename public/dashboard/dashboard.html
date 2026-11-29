@@ -97,7 +97,7 @@
             .then(function (dados) {
                 console.log("Dados reais recebidos do MySQL:", dados);
 
-                // 1. Preenche os KPIs superiores
+                // Preenche os KPIs superiores
                 const totalParticipacoes = dados.kpis.total_participacoes;
                 const mediaAcertos = dados.kpis.media_acertos;
 
@@ -105,7 +105,7 @@
                 document.getElementById("kpi-media").innerHTML = mediaAcertos;
                 document.getElementById("subtitulo-grafico").innerHTML = `Votação sobre elementos marcantes (Total: ${totalParticipacoes} votos)`;
 
-                // 2. Preenche a Personagem Destaque (o 1º lugar do ranking retornado pelo ORDER BY DESC)
+                // Preenche a Personagem Destaque (o 1º lugar do ranking retornado pelo ORDER BY DESC)
                 if (dados.personagens.length > 0) {
                     const topPersonagem = dados.personagens[0];
                     document.getElementById("kpi-personagem").innerHTML = topPersonagem.personagem_favorita;
@@ -115,7 +115,7 @@
                     document.getElementById("kpi-porcentagem-personagem").innerHTML = "-";
                 }
 
-                // 3. Monta os dados reais do gráfico horizontal
+                //Monta os dados reais do gráfico horizontal
                 const labelsGrafico = [
                     'Fotografia e Direção de Arte',
                     'Construção das personagens',
@@ -131,7 +131,7 @@
                     return encontrado ? encontrado.total_votos : 0;
                 });
 
-                // 4. Desenha o gráfico com os dados do banco
+                // Desenha o gráfico com os dados do banco
                 renderizarGrafico(labelsGrafico, votosReais);
             })
             .catch(function (erro) {

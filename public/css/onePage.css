@@ -104,7 +104,7 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 40px;
+    gap: 35px;
     padding: 140px 150px 60px 150px;
 }
 
@@ -202,6 +202,7 @@ body {
     width: 75%;
     display: flex;
     flex-direction: column;
+    justify-content: center;
     text-align: left;
 }
 
@@ -214,8 +215,8 @@ body {
 
 .importancia-texto {
     border-bottom: 1px solid rgba(128, 128, 128, 0.5);
-    padding-bottom: 20px;
-    margin-bottom: 15px;
+    padding-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .importancia-texto h2 {
@@ -223,11 +224,12 @@ body {
     color: #693d42;
     font-family: "Cormorant Garamond", sans-serif;
     font-weight: 1000;
-    margin: 15px 0px 15px 0px;
+    margin: 0px 0px 15px 0px;
+    
 }
 
 .importancia-texto p {
-    font-size: 23px;
+    font-size: 20px;
     font-weight: 400;
     color: rgb(91, 91, 91);
 }
