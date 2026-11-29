@@ -73,7 +73,7 @@
 
     <section class="quiz" id="quiz">
 
-        <p>QUIZ · DADOS DA COMUNIDADE</p>
+        <p>QUIZ · SEU DESEMPENHO</p>
         <div class="quiz-titulo">
             <h1>A Percepção do Público</h1>
             <span id="qtd-tentativas-usuario">0 PARTICIPAÇÕES REGISTRADAS</span>
@@ -252,8 +252,6 @@
 
     /*VIDEO E IMAGEM DE CENAS --------------------------------------*/
 
-    /*VIDEO E IMAGEM DE CENAS --------------------------------------*/
-
     const LINK_VIDEO_CLOUDINARY = "https://res.cloudinary.com/ds8qctxwq/video/upload/Retrato_De_Uma_Jovem_Em_Chamas_2019_pvli6r.mp4";
 
     const cenas = [
@@ -327,43 +325,21 @@
 
     function carregarHistoricoQuiz() {
         const idUsuario = sessionStorage.ID_USUARIO;
-
-        if (!idUsuario) {
-            console.warn("Usuário não logado no sessionStorage.");
-            return;
-        }
+        if (!idUsuario) return;
 
         fetch(`/quiz/historico/${idUsuario}`)
-            .then(function (resposta) {
-                if (resposta.ok) {
-                    return resposta.json();
-                } else {
-                    throw "Erro ao buscar histórico do usuário.";
-                }
-            })
-            .then(function (dados) {
+            .then(res => res.json())
+            .then(dados => {
+                document.getElementById("qtd-tentativas-usuario").innerHTML = `${dados.total_tentativas} TENTATIVAS REGISTRADAS`;
+
                 if (dados.total_tentativas > 0) {
-                    const porcentagem = Math.round((dados.melhor_pontuacao / 5) * 100);
-
-                    document.getElementById("qtd-tentativas-usuario").innerHTML =
-                        `${dados.total_tentativas} ${dados.total_tentativas === 1 ? 'TENTATIVA REGISTRADA' : 'TENTATIVAS REGISTRADAS'}`;
-
-                    document.getElementById("melhor-pontuacao-usuario").innerHTML =
-                        `${dados.melhor_pontuacao} / 5 acertos`;
-
-                    document.getElementById("aproveitamento-usuario").innerHTML =
-                        `${porcentagem}% de aproveitamento nas questões objetivas`;
-
-                    document.getElementById("ultima-leitura-usuario").innerHTML =
-                        `${dados.ultima_personagem}`;
-
-                    document.getElementById("subtitulo-leitura-usuario").innerHTML =
-                        `Elemento marcante: ${dados.ultimo_elemento}`;
+                    document.getElementById("melhor-pontuacao-usuario").innerHTML = `${dados.melhor_pontuacao} / 5 acertos`;
+                    document.getElementById("aproveitamento-usuario").innerHTML = `${Math.round((dados.melhor_pontuacao / 5) * 100)}% de aproveitamento`;
+                    document.getElementById("ultima-leitura-usuario").innerHTML = `${dados.ultima_personagem}`;
+                    document.getElementById("subtitulo-leitura-usuario").innerHTML = `Elemento marcante: ${dados.ultimo_elemento}`;
                 }
             })
-            .catch(function (erro) {
-                console.error(erro);
-            });
+            .catch(erro => console.error("Erro ao carregar histórico:", erro));
     }
 
 </script>

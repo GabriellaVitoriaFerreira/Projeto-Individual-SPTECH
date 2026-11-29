@@ -380,23 +380,42 @@
         const idUsuario = sessionStorage.ID_USUARIO;
         if (!idUsuario) return;
 
+        // Converte os textos marcados para os IDs das tabelas personagem e elemento
+        const mapaPersonagens = {
+            "Marianne": 1,
+            "Héloïse": 2,
+            "Sophie": 3,
+            "La Comtesse": 4
+        };
+
+        const mapaElementos = {
+            "Fotografia e Direção de Arte": 1,
+            "Construção das personagens": 2, // com "p" minúsculo, igual ao seu array listaDeQuestoes
+            "Representatividade": 3,
+            "Narrativa e Emoções": 4
+        };
+
         fetch("/quiz/registrar", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 idUsuarioServer: idUsuario,
-                questao1Server: respostasObjetivas[0],
-                questao2Server: respostasObjetivas[1],
-                questao3Server: respostasObjetivas[2],
-                questao4Server: respostasObjetivas[3],
-                questao5Server: respostasObjetivas[4],
-                pontuacaoServer: pontuacaoFinal,
-                personagem_favoritaServer: personagemEscolhida,
-                elemento_favoritoServer: elementoEscolhido
+                q1Server: respostasObjetivas[0],
+                q2Server: respostasObjetivas[1],
+                q3Server: respostasObjetivas[2],
+                q4Server: respostasObjetivas[3],
+                q5Server: respostasObjetivas[4],
+                fkPersonagemServer: mapaPersonagens[personagemEscolhida],
+                fkElementoServer: mapaElementos[elementoEscolhido]
             })
         })
-            .then(res => {
-                if (res.ok) console.log("Salvo no MySQL com sucesso!");
+            .then(async res => {
+                if (res.ok) {
+                    console.log("Salvo no MySQL com sucesso!");
+                } else {
+                    const erroTexto = await res.text();
+                    console.error("Erro do servidor (" + res.status + "):", erroTexto);
+                }
             })
             .catch(erro => console.error("Erro ao enviar:", erro));
     }

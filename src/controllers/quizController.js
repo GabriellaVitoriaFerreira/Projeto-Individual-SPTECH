@@ -2,21 +2,20 @@ var quizModel = require("../models/quizModel");
 
 function registrar(req, res) {
     var idUsuario = req.body.idUsuarioServer;
-    var questao1 = req.body.questao1Server;
-    var questao2 = req.body.questao2Server;
-    var questao3 = req.body.questao3Server;
-    var questao4 = req.body.questao4Server;
-    var questao5 = req.body.questao5Server;
-    var pontuacao = req.body.pontuacaoServer;
-    var personagem_favorita = req.body.personagem_favoritaServer;
-    var elemento_favorito = req.body.elemento_favoritoServer;
+    var respostas = [
+        req.body.q1Server,
+        req.body.q2Server,
+        req.body.q3Server,
+        req.body.q4Server,
+        req.body.q5Server
+    ];
+    var fkPersonagem = req.body.fkPersonagemServer;
+    var fkElemento = req.body.fkElementoServer;
 
-    if (idUsuario == undefined) {
-        res.status(400).send("Seu idUsuario está undefined!");
-    } else if (personagem_favorita == undefined || elemento_favorito == undefined) {
-        res.status(400).send("As respostas pessoais estão undefined!");
+    if (idUsuario == undefined || fkPersonagem == undefined || fkElemento == undefined) {
+        res.status(400).send("Dados obrigatórios estão undefined!");
     } else {
-        quizModel.registrar(idUsuario, questao1, questao2, questao3, questao4, questao5, pontuacao, personagem_favorita, elemento_favorito)
+        quizModel.registrar(idUsuario, fkPersonagem, fkElemento, respostas)
             .then(function (resultado) {
                 res.status(200).json(resultado);
             })
@@ -30,22 +29,20 @@ function registrar(req, res) {
 function obterDadosDashboard(req, res) {
     Promise.all([
         quizModel.buscarKpis(),
-        quizModel.buscarAcertosPorQuestao(),
         quizModel.buscarRankingPersonagens(),
         quizModel.buscarRankingElementos()
     ])
-    .then(function ([kpis, acertosQuestoes, personagens, elementos]) {
-        res.status(200).json({
-            kpis: kpis[0],
-            acertosQuestoes: acertosQuestoes[0],
-            personagens: personagens,
-            elementos: elementos
+        .then(function ([kpis, personagens, elementos]) {
+            res.status(200).json({
+                kpis: kpis[0],
+                personagens: personagens,
+                elementos: elementos
+            });
+        })
+        .catch(function (erro) {
+            console.log("Erro ao buscar dados da dashboard:", erro.sqlMessage);
+            res.status(500).json(erro.sqlMessage);
         });
-    })
-    .catch(function (erro) {
-        console.log("Erro ao buscar dados da dashboard:", erro.sqlMessage);
-        res.status(500).json(erro.sqlMessage);
-    });
 }
 
 function obterHistoricoUsuario(req, res) {
@@ -54,18 +51,17 @@ function obterHistoricoUsuario(req, res) {
     if (idUsuario == undefined) {
         res.status(400).send("O idUsuario está undefined!");
     } else {
-        quizModel.buscarHistoricoUsuario(idUsuario)
-            .then(function (resultado) {
-                if (resultado.length > 0) {
-                    res.status(200).json(resultado[0]);
-                } else {
-                    res.status(200).json({
-                        total_tentativas: 0,
-                        melhor_pontuacao: 0,
-                        ultima_personagem: null,
-                        ultimo_elemento: null
-                    });
-                }
+        Promise.all([
+            quizModel.buscarResumoUsuario(idUsuario),
+            quizModel.buscarUltimaEscolhaUsuario(idUsuario)
+        ])
+            .then(function ([resumo, ultimaEscolha]) {
+                res.status(200).json({
+                    total_tentativas: resumo.length,
+                    melhor_pontuacao: resumo.length > 0 ? resumo[0].pontos : 0,
+                    ultima_personagem: ultimaEscolha.length > 0 ? ultimaEscolha[0].ultima_personagem : null,
+                    ultimo_elemento: ultimaEscolha.length > 0 ? ultimaEscolha[0].ultimo_elemento : null
+                });
             })
             .catch(function (erro) {
                 console.log("Erro ao buscar histórico do usuário:", erro.sqlMessage);
@@ -75,5 +71,7 @@ function obterHistoricoUsuario(req, res) {
 }
 
 module.exports = {
-    registrar, obterDadosDashboard, obterHistoricoUsuario
+    registrar,
+    obterDadosDashboard,
+    obterHistoricoUsuario
 };
